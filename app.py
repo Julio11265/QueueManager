@@ -123,6 +123,23 @@ def update_row(row_id: int):
     return jsonify(row.as_dict())
 
 
+@app.post("/api/clear-data")
+def clear_table_data():
+    rows = AgentRow.query.all()
+
+    for row in rows:
+        row.out_of_office = False
+        row.on_p1 = False
+        row.easy = None
+        row.investigation = None
+        row.autoclose = None
+        row.emea_handovers = ""
+        row.jobs_p1 = ""
+
+    db.session.commit()
+    return jsonify({"status": "ok"})
+
+
 @app.post("/api/reorder")
 def reorder_rows():
     payload = request.get_json(force=True)

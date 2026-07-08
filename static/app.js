@@ -1,5 +1,6 @@
 const tbody = document.querySelector("#queue-body");
 const statusEl = document.querySelector("#save-status");
+const clearTableBtn = document.querySelector("#clear-table-btn");
 let draggedRow = null;
 let saveTimer = null;
 let isSaving = false;
@@ -182,6 +183,47 @@ async function refreshRowsFromServer() {
     console.warn("Could not refresh rows", error);
   }
 }
+
+
+function clearRowInputs(row) {
+  row.querySelectorAll("input, textarea").forEach(input => {
+    if (input.type === "checkbox") {
+      input.checked = false;
+    } else {
+      input.value = "";
+    }
+  });
+  applyRowClass(row);
+}
+
+async function clearTableData() {
+  const confirmed = window.confirm("Are you sure you want to clear all table data? This action cannot be undone.");
+  if (!confirmed) return;
+
+  try {
+    pollingEnabled = false;
+    isSaving = true;
+    lastLocalSaveAt = Date.now();
+
+    const response = await fetch("/api/clear-data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" }
+    });
+
+    if (!response.ok) throw new Error("Clear failed");
+
+    tbody.querySelectorAll("tr").forEach(clearRowInputs);
+    setStatus("Table data cleared");
+  } catch (error) {
+    console.warn("Could not clear table data", error);
+    setStatus("Could not clear table data");
+  } finally {
+    isSaving = false;
+    pollingEnabled = true;
+  }
+}
+
+clearTableBtn?.addEventListener("click", clearTableData);
 
 // Auto-refresh everyone currently viewing the page.
 setInterval(refreshRowsFromServer, 1500);
