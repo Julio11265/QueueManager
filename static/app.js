@@ -226,4 +226,4 @@ async function clearTableData() {
 clearTableBtn?.addEventListener("click", clearTableData);
 
 // Auto-refresh everyone currently viewing the page.
-setInterval(refreshRowsFromServer, 1500);
+setInterval(refreshRowsFromServer, 4500);
